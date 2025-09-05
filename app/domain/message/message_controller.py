@@ -1,0 +1,14 @@
+from fastapi import APIRouter, HTTPException, Depends, status
+
+from app.domain.message.message_dtos import MessageInputDto
+from app.domain.message.message_service import get_message_service
+from fastapi.responses import JSONResponse
+messageRouter = APIRouter(prefix="/message")
+
+@messageRouter.post('/')
+async def create_message(message: MessageInputDto, message_service = Depends(get_message_service)):
+    try:
+        result, _ = await message_service.create_message(message)
+        return JSONResponse(content=result, status_code=status.HTTP_201_CREATED)
+    except Exception as e:
+        raise HTTPException(status_code=e.args[1], detail=e.args[0])
