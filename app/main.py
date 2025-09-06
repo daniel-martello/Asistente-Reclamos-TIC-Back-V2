@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from .domain.chat.chat_controller import chatRouter
 from .domain.message.message_controller import messageRouter
 from .domain.user.user_controller import userRouter
 
@@ -27,6 +28,8 @@ Base.metadata.create_all(bind=engine)
 app.include_router(userRouter, prefix="/api")
 
 app.include_router(messageRouter, prefix="/api")
+
+app.include_router(chatRouter, prefix="/api")
 
 @app.get("/")
 def hello_world():

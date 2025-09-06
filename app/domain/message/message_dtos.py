@@ -4,7 +4,6 @@ from typing import List
 class MessageInputDto(BaseModel):
     user_id: str | None = None
     text: str
-    object_key: str | None = None
     chat_id: str
     files: List[str]
 

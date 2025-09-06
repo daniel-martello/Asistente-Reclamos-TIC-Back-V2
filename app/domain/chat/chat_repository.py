@@ -1,0 +1,31 @@
+from sqlalchemy.orm import joinedload
+
+from app.utils.db import get_db
+from fastapi import Depends
+from .chat_model import Chat
+
+class ChatRepository:
+
+    def __init__(self, db):
+        self.db = db
+
+    def create_chat(self, chat):
+        new_chat = Chat(
+            user_id=chat.user_id,
+            name=chat.name
+        )
+        self.db.add(new_chat)
+        self.db.commit()
+        self.db.refresh(new_chat)
+        return new_chat
+
+
+    def get_chat_by_id(self, id):
+        chat = self.db.query(Chat).options(joinedload(Chat.messages)).filter_by(id=id).first()
+        if not chat:
+            return None
+        return chat
+
+
+def get_chat_repository(db=Depends(get_db)):
+    return ChatRepository(db)
