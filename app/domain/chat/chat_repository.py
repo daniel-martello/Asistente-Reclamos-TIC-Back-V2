@@ -26,6 +26,11 @@ class ChatRepository:
             return None
         return chat
 
+    def get_files_by_chat_id(self, chat_id):
+        chat = self.db.query(Chat).options(joinedload(Chat.files)).filter_by(id=chat_id).first()
+        if not chat:
+            return None
+        return chat.files
 
 def get_chat_repository(db=Depends(get_db)):
     return ChatRepository(db)

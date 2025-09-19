@@ -1,0 +1,26 @@
+from typing import List
+
+from pydantic import BaseModel
+
+class FileInput(BaseModel):
+    name: str
+    gpt_storage_file_id: str
+
+class FilesInputDto(BaseModel):
+    chat_id: str
+    file_list: List[FileInput]
+
+class FileDTO:
+    def __init__(self, id, chat_id, name, gpt_storage_file_id):
+        self.id = id
+        self.name = name
+        self.chat_id = chat_id
+        self.gpt_storage_file_id = gpt_storage_file_id
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'chat_id': self.chat_id,
+            'gpt_storage_file_id': self.gpt_storage_file_id,
+        }

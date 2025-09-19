@@ -1,10 +1,11 @@
 from fastapi import FastAPI
 
-from .domain.chat.chat_controller import chatRouter
-from .domain.message.message_controller import messageRouter
-from .domain.user.user_controller import userRouter
+from .domain.chat.chat_controller import chat_router
+from .domain.files.files_controller import file_router
+from .domain.message.message_controller import message_router
+from .domain.user.user_controller import  user_router
 
-from .domain.chat.chat_model import Chat
+
 # This sets up the database connection and ORM base
 from app.utils.db import Base
 from app.utils.db import engine
@@ -25,11 +26,13 @@ Base.metadata.create_all(bind=engine)
 # Command to run the server:
 # uvicorn app.main:app --reload
 
-app.include_router(userRouter, prefix="/api")
+app.include_router(user_router, prefix="/api")
 
-app.include_router(messageRouter, prefix="/api")
+app.include_router(message_router, prefix="/api")
 
-app.include_router(chatRouter, prefix="/api")
+app.include_router(chat_router, prefix="/api")
+
+app.include_router(file_router, prefix="/api")
 
 @app.get("/")
 def hello_world():

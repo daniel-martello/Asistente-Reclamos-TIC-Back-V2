@@ -6,10 +6,10 @@ from fastapi import Depends, status
 from fastapi.responses import JSONResponse
 
 
-userRouter = APIRouter(prefix="/user")
+user_router = APIRouter(prefix="/user")
 
 
-@userRouter.post('/')
+@user_router.post('/')
 #Making the user:UserInputDto already validates the input data
 async def create_user(user: UserInputDto, user_service = Depends(get_user_service)):
     try:
@@ -19,7 +19,7 @@ async def create_user(user: UserInputDto, user_service = Depends(get_user_servic
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
 
 
-@userRouter.get('/{id}')
+@user_router.get('/{id}')
 def get_user(id, user_service = Depends(get_user_service)):
     try:
         result, status_code = user_service.get_user_by_id(id)

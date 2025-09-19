@@ -14,6 +14,7 @@ class Chat(Base):
     created = Column(DateTime(timezone=True), default=datetime.now)
     updated = Column(DateTime(timezone=True), default=datetime.now, onupdate=datetime.now)
     messages = relationship('Message', backref='chat', lazy=True)
+    files = relationship('File', backref='chat', lazy=True)
 
     def __init__(self, name, user_id):
         self.name = name
