@@ -3,9 +3,9 @@ from typing import List
 
 class MessageInputDto(BaseModel):
     user_id: str | None = None
-    text: str
+    text: str | None = None
     chat_id: str
-    files: List[str]
+    agent_type: str
 
 class MessageDTO:
     def __init__(self, id, user_id, chat_id, text):

@@ -20,6 +20,5 @@ class UserDto:
 
 class UserInputDto(BaseModel):
     email: EmailStr
-    auth0_id: str
     name: str
     last_name: str

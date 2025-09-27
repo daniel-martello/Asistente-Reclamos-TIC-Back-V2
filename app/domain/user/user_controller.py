@@ -5,15 +5,17 @@ from .user_service import get_user_service
 from fastapi import Depends, status
 from fastapi.responses import JSONResponse
 
+from ...utils.token_validation import token_required
 
 user_router = APIRouter(prefix="/user")
 
 
 @user_router.post('/')
 #Making the user:UserInputDto already validates the input data
-async def create_user(user: UserInputDto, user_service = Depends(get_user_service)):
+async def create_user(user: UserInputDto, user_service = Depends(get_user_service), token = Depends(token_required)):
     try:
-        result, _ = user_service.create_user(user)
+        auth0_id = token.get('sub')
+        result, _ = user_service.create_user(user, auth0_id)
         return JSONResponse(content=result, status_code=status.HTTP_201_CREATED)
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])

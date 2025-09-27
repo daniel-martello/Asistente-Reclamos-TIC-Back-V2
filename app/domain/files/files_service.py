@@ -34,8 +34,11 @@ class FilesService:
                 raise NotFoundException('Archivo con nombre {} no encontrado'.format(file.name))
         return {'message': 'Archivo(s) eliminado(s) exitosamente'}
 
-
-
+    def get_files_by_chat_id(self, chat_id):
+        if not self.chat_repository.get_chat_by_id(chat_id):
+            raise NotFoundException('Chat con id {} no encontrado'.format(chat_id))
+        files = self.file_repository.get_files_by_chat_id(chat_id)
+        return [FileDTO(f.id, f.chat_id, f.name, f.gpt_storage_file_id).to_dict() for f in files]
 
 
 def get_file_service(file_repo=Depends(get_file_repository), chat_repo=Depends(get_chat_repository)):

@@ -1,19 +1,21 @@
+from ai.runner import agent_run
 from app.domain.chat.chat_repository import get_chat_repository
+from app.domain.chat.chat_service import get_chat_service
 from app.domain.message.message_dtos import MessageInputDto, MessageDTO
 from app.domain.message.message_repository import get_message_repository
 from fastapi import Depends
 
 from app.domain.user.user_repository import get_user_repository
 from app.exceptions import NotFoundException
-from test import makeRun
 
 
 class MessageService:
 
-    def __init__(self, message_repository, user_repository, chat_repository):
+    def __init__(self, message_repository, user_repository, chat_repository, chat_service):
         self.message_repository = message_repository
         self.user_repository = user_repository
         self.chat_repository = chat_repository
+        self.chat_service = chat_service
 
     # I need to make the connection with the ai model here
     async def create_message(self, message: MessageInputDto):
@@ -23,13 +25,35 @@ class MessageService:
         chat = self.chat_repository.get_chat_by_id(message.chat_id)
         if not chat:
             raise NotFoundException('Chat no encontrado')
+        # Get files associated with the chat
+        files = self.chat_service.get_files_storage_ids_by_chat_id(message.chat_id)
+        # Get previous messages in the chat
+        previous_messages = self.message_repository.get_latest_message_by_chat_id(message.chat_id, amount=6)
+        # Organize messages by user and ai
+        message_history = self.organize_messages(previous_messages)
+        # Create user message
         user_message = self.message_repository.create_message(message)
         user_message_dto = MessageDTO(user_message.id, message.user_id, message.chat_id, message.text)
-        ai_response = await makeRun(message.text, message.files)
-        ai_message = self.message_repository.create_message(MessageInputDto(text=ai_response, chat_id=message.chat_id, files=message.files))
+        # Make AI call
+        ai_response = await agent_run(message_history + "\nThis is the new prompt made by the user:\n " + message.text, files, message.agent_type)
+        # Create AI message
+        ai_message = self.message_repository.create_message(MessageInputDto(text=ai_response, chat_id=message.chat_id, user_id=None, agent_type='summary'))
         ai_message_dto = MessageDTO(ai_message.id, None, ai_message.chat_id, ai_message.text  )
+        # Return both messages
         return {'message': 'Mensajes creados exitosamente', "ai_message": ai_message_dto.to_dict(), "user_message": user_message_dto.to_dict()}, 201
 
 
-def get_message_service(repo=Depends(get_message_repository), user_repo=Depends(get_user_repository), chat_repo=Depends(get_chat_repository)):
-    return MessageService(repo, user_repo, chat_repo)
+    def organize_messages(self, previous_messages):
+        # Organize messages by user and ai
+        message_history = 'This is the conversation history:\n'
+        for msg in reversed(previous_messages):
+            if msg.sender_id:
+                message_history += f"{{'role': 'user', 'content': '{msg.text}'}}\n"
+            else:
+                message_history += f"{{'role': 'assistant', 'content': '{msg.text}'}}\n"
+        return message_history
+
+
+
+def get_message_service(repo=Depends(get_message_repository), user_repo=Depends(get_user_repository), chat_repo=Depends(get_chat_repository), chat_service=Depends(get_chat_service)):
+    return MessageService(repo, user_repo, chat_repo, chat_service)

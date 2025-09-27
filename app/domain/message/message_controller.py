@@ -3,6 +3,8 @@ from fastapi import APIRouter, HTTPException, Depends, status
 from app.domain.message.message_dtos import MessageInputDto
 from app.domain.message.message_service import get_message_service
 from fastapi.responses import JSONResponse
+from app.utils.token_validation import token_required
+
 message_router = APIRouter(prefix="/message")
 
 @message_router.post('/')

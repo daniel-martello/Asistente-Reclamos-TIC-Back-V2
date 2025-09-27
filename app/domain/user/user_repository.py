@@ -8,10 +8,10 @@ class UserRepository:
     def __init__(self, db):
         self.db = db
 
-    def create_user(self, user):
+    def create_user(self, user, auth0_id):
         user = User(
             email=user.email,
-            auth0_id=user.auth0_id,
+            auth0_id=auth0_id,
             name=user.name,
             last_name=user.last_name,
         )
@@ -31,6 +31,12 @@ class UserRepository:
         if not user:
             return None
         return UserDto(user)
+
+    def get_user_by_auth0_id(self, auth0_id):
+        user = self.db.query(User).filter(User.auth0_id == auth0_id).first()
+        if not user:
+            return None
+        return user
 
 def get_user_repository(db=Depends(get_db)):
     return UserRepository(db)

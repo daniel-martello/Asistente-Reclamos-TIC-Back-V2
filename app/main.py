@@ -5,6 +5,8 @@ from .domain.files.files_controller import file_router
 from .domain.message.message_controller import message_router
 from .domain.user.user_controller import  user_router
 
+from fastapi.middleware.cors import CORSMiddleware
+
 
 # This sets up the database connection and ORM base
 from app.utils.db import Base
@@ -21,6 +23,14 @@ openai.api_key = os.getenv("OPENAI_API_KEY")
 # Initialize FastAPI
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # or ["*"] to allow all (not recommended in production)
+    allow_credentials=True,
+    allow_methods=["*"],  # GET, POST, etc.
+    allow_headers=["*"],  # allow custom headers like Authorization
+)
 
 
 # Command to run the server:

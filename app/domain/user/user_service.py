@@ -10,13 +10,11 @@ class UserService:
     def __init__(self, user_repository):
         self.user_repository = user_repository
 
-    def create_user(self, data):
+    def create_user(self, user_input, user_auth0_id):
+        if self.user_repository.get_user_by_email(user_input.email):
+            return {'message': 'El email ya está registrado'}, 400
 
-        if self.user_repository.get_user_by_email(data.email):
-            raise ConflictException('El email ya está en uso')
-
-        user = self.user_repository.create_user(data)
-
+        user = self.user_repository.create_user(user_input, user_auth0_id)
         return {'message': 'Usuario registrado exitosamente', "id": user.id}, 201
 
 
@@ -26,6 +24,14 @@ class UserService:
             raise NotFoundException('Usuario no encontrado')
 
         return UserDto(user), 200
+
+
+    def get_user_id_by_auth0_id(self, auth0_id):
+        user = self.user_repository.get_user_by_auth0_id(auth0_id)
+        if not user:
+            raise NotFoundException('Usuario no encontrado')
+
+        return user.id
 
 def get_user_service(repo=Depends(get_user_repository)):
     return UserService(repo)

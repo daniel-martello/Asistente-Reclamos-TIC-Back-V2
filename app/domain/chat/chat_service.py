@@ -2,24 +2,24 @@ from fastapi import Depends
 
 from app.domain.chat.chat_dtos import ChatInputDto
 from app.domain.chat.chat_repository import get_chat_repository
-from app.domain.user.user_repository import get_user_repository
+from app.domain.user.user_service import get_user_service
 from app.exceptions import NotFoundException
 
 
 class ChatService:
 
 
-    def __init__(self, chat_repository, user_repository):
+    def __init__(self, chat_repository, user_service):
         self.chat_repository = chat_repository
-        self.user_repository = user_repository
+        self.user_service = user_service
 
 
-    def create_chat(self, chat: ChatInputDto):
-        user = self.user_repository.get_user_by_id(chat.user_id)
-        if not user:
+    def create_chat(self, chat: ChatInputDto, user_auth0_id: str):
+        id = self.user_service.get_user_id_by_auth0_id(user_auth0_id)
+        if not id:
             raise NotFoundException('Usuario no encontrado')
 
-        new_chat = self.chat_repository.create_chat(chat)
+        new_chat = self.chat_repository.create_chat(chat, id)
         return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id}, 201
 
 
@@ -34,7 +34,14 @@ class ChatService:
             'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
         }
 
+    def get_files_storage_ids_by_chat_id(self, chat_id: str):
+        chat = self.chat_repository.get_chat_by_id(chat_id)
+        if not chat:
+            raise NotFoundException('Chat no encontrado')
+        files = self.chat_repository.get_files_by_chat_id(chat_id)
+        return [f.gpt_storage_file_id for f in files]
 
 
-def get_chat_service(chat_repo=Depends(get_chat_repository), user_repo=Depends(get_user_repository)):
-    return ChatService(chat_repo, user_repo)
+
+def get_chat_service(chat_repo=Depends(get_chat_repository), user_service=Depends(get_user_service)):
+    return ChatService(chat_repo, user_service)

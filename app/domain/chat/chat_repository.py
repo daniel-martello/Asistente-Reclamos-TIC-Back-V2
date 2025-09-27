@@ -9,9 +9,9 @@ class ChatRepository:
     def __init__(self, db):
         self.db = db
 
-    def create_chat(self, chat):
+    def create_chat(self, chat, user_id):
         new_chat = Chat(
-            user_id=chat.user_id,
+            user_id=user_id,
             name=chat.name
         )
         self.db.add(new_chat)
