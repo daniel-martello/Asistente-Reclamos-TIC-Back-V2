@@ -34,6 +34,18 @@ class ChatService:
             'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
         }
 
+    def get_chats_by_user_id(self, user_id: int):
+        chats = self.chat_repository.get_chats_by_user_id(user_id)
+        if chats == []:
+            return []
+        return [{
+            "id": chat.id,
+            "user_id": chat.user_id,
+            "name": chat.name,
+            'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
+        } for chat in chats]
+
+
     def get_files_storage_ids_by_chat_id(self, chat_id: str):
         chat = self.chat_repository.get_chat_by_id(chat_id)
         if not chat:
