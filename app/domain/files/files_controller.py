@@ -1,8 +1,5 @@
-from typing import List
-
 from fastapi import APIRouter, HTTPException, Depends, status
 from fastapi.responses import JSONResponse
-
 
 from app.domain.files.files_dtos import FilesInputDto
 from app.domain.files.files_service import get_file_service
