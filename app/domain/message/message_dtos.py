@@ -2,7 +2,6 @@ from pydantic import BaseModel
 from typing import List
 
 class MessageInputDto(BaseModel):
-    user_id: str | None = None
     text: str | None = None
     chat_id: str
     agent_type: str

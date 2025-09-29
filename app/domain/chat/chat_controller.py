@@ -17,7 +17,7 @@ async def create_chat(chat: ChatInputDto, chat_service = Depends(get_chat_servic
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
 
 @chat_router.get('/{chat_id}')
-async def get_chat(chat_id: int, chat_service = Depends(get_chat_service), _ = Depends(token_required)):
+async def get_chat(chat_id: int, chat_service = Depends(get_chat_service)):
     try:
         result = chat_service.get_chat_by_id(chat_id)
         return result
