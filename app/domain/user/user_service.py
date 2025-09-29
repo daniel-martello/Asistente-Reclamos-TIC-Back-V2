@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import Depends
 
 from .user_dtos import UserDto
@@ -11,11 +13,21 @@ class UserService:
         self.user_repository = user_repository
 
     def create_user(self, user_input, user_auth0_id):
-        if self.user_repository.get_user_by_email(user_input.email):
-            return {'message': 'El email ya está registrado'}, 400
+        existing_user = self.user_repository.get_user_by_email(user_input.email)
 
+        if existing_user:
+            # User already exists
+            return {
+                'message': 'Usuario ya registrado',
+                'id': existing_user.id
+            }, 203
+
+        # Create new user
         user = self.user_repository.create_user(user_input, user_auth0_id)
-        return {'message': 'Usuario registrado exitosamente', "id": user.id}, 201
+        return {
+            'message': 'Usuario registrado exitosamente',
+            'id': user.id
+        }, 201
 
 
     def get_user_by_id(self, user_id):
