@@ -3,8 +3,7 @@ from fastapi import Depends
 from app.domain.chat.chat_repository import get_chat_repository
 from app.domain.files.files_repository import get_file_repository
 from app.exceptions import NotFoundException
-from app.domain.files.files_dtos import FilesInputDto, FileDTO
-
+from app.domain.files.files_dtos import FilesInputDto, FileDTO, FileDeleteInput
 
 
 class FilesService:
@@ -23,11 +22,11 @@ class FilesService:
         return uploaded_files
 
 
-    def delete_file(self, files:FilesInputDto):
+    def delete_file(self, files:FileDeleteInput):
         if not self.chat_repository.get_chat_by_id(files.chat_id):
             raise NotFoundException('Chat con id {} no encontrado'.format(files.chat_id))
         for file in files.file_list:
-            file_in_db = self.file_repository.get_file(file)
+            file_in_db = self.file_repository.get_file(file.id)
             if file_in_db:
                 self.file_repository.delete_file(file_in_db)
             else:
