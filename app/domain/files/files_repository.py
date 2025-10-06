@@ -30,8 +30,8 @@ class FileRepository:
         files = self.db.query(File).filter_by(chat_id=chat_id).all()
         return files
 
-    def delete_file(self, file):
-        file_in_db = self.db.get(File, file.id)
+    def delete_file(self, file_id):
+        file_in_db = self.db.get(File, file_id)
         self.db.delete(file_in_db)
         self.db.commit()
         return file_in_db

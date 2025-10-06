@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, status
 from fastapi.responses import JSONResponse
 
-from app.domain.files.files_dtos import FilesInputDto
+from app.domain.files.files_dtos import FilesInputDto, FilesDeleteInputDto
 from app.domain.files.files_service import get_file_service
 from app.utils.token_validation import token_required
 
@@ -18,9 +18,9 @@ async def upload_files(files: FilesInputDto, file_service = Depends(get_file_ser
 
 
 @file_router.delete('/')
-async def upload_files(files: FilesInputDto, file_service=Depends(get_file_service), _ = Depends(token_required)):
+async def upload_files(files: FilesDeleteInputDto, file_service=Depends(get_file_service), _ = Depends(token_required)):
     try:
-        result = file_service.delete(files)
+        result = file_service.delete_files(files)
         return JSONResponse(content=result, status_code=status.HTTP_200_OK)
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])

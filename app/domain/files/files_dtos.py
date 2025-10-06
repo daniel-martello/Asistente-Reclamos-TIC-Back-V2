@@ -10,6 +10,13 @@ class FilesInputDto(BaseModel):
     chat_id: str
     file_list: List[FileInput]
 
+class FileDeleteInput(BaseModel):
+    id: int
+
+class FilesDeleteInputDto(BaseModel):
+    chat_id: str
+    file_list: List[FileDeleteInput]
+
 class FileDTO:
     def __init__(self, id, chat_id, name, gpt_storage_file_id):
         self.id = id

@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from .domain.chat.chat_controller import chat_router
 from .domain.files.files_controller import file_router
 from .domain.message.message_controller import message_router
+from .domain.summary.summary_controller import summary_router
 from .domain.user.user_controller import  user_router
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -43,6 +44,8 @@ app.include_router(message_router, prefix="/api")
 app.include_router(chat_router, prefix="/api")
 
 app.include_router(file_router, prefix="/api")
+
+app.include_router(summary_router, prefix="/api")
 
 @app.get("/")
 def hello_world():

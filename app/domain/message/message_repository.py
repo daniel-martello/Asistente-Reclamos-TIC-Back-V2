@@ -19,7 +19,7 @@ class MessageRepository:
         self.db.refresh(message)
         return message
 
-    def get_latest_message_by_chat_id(self, chat_id, amount=1):
+    def get_latest_message_by_chat_id(self, chat_id, amount=100):
         # We grab the latest messages ordered by creation date descending in order to grab context of last messages
         messages = self.db.query(Message).filter_by(chat_id=chat_id).order_by(Message.created.desc()).limit(amount).all()
         return messages
