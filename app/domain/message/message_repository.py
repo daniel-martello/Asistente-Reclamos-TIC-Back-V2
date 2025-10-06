@@ -8,11 +8,11 @@ class MessageRepository:
     def __init__(self, db):
         self.db = db
 
-    def create_message(self, message):
+    def create_message(self, message, user_id):
         message = Message(
             text=message.text,
             chat_id=message.chat_id,
-            sender_id=message.user_id,
+            sender_id=user_id,
         )
         self.db.add(message)
         self.db.commit()
