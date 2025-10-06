@@ -8,4 +8,5 @@ summary_agent = Agent(
                  "The summary can't be longer than 400 words and it should be written in spanish. Try "
                  "to make a general summary. The conversation history is provided as context. If you are not sure which information"
                  "to include, grab some important points from each file provided and re-ask the user for more details if needed.",
+    model="gpt-5-mini"
 )

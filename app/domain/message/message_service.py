@@ -1,6 +1,6 @@
 from ai.runner import agent_run
 from app.domain.chat.chat_repository import get_chat_repository
-from app.domain.chat.chat_service import get_chat_service
+from app.domain.files.files_service import get_file_service
 from app.domain.message.message_dtos import MessageInputDto, MessageDTO
 from app.domain.message.message_repository import get_message_repository
 from fastapi import Depends
@@ -11,11 +11,11 @@ from app.exceptions import NotFoundException
 
 class MessageService:
 
-    def __init__(self, message_repository, user_service, chat_repository, chat_service):
+    def __init__(self, message_repository, user_service, chat_repository, file_service):
         self.message_repository = message_repository
         self.user_service = user_service
         self.chat_repository = chat_repository
-        self.chat_service = chat_service
+        self.file_service = file_service
 
     # I need to make the connection with the ai model here
     async def create_message(self, message: MessageInputDto, user_auth0_id: str):
@@ -26,7 +26,7 @@ class MessageService:
         if not chat:
             raise NotFoundException('Chat no encontrado')
         # Get files associated with the chat
-        files = self.chat_service.get_files_storage_ids_by_chat_id(message.chat_id)
+        files = self.file_service.get_files_storage_ids_by_chat_id(message.chat_id)
         # Get previous messages in the chat
         previous_messages = self.message_repository.get_latest_message_by_chat_id(message.chat_id, amount=6)
         # Organize messages by user and ai
@@ -53,7 +53,14 @@ class MessageService:
                 message_history += f"{{'role': 'assistant', 'content': '{msg.text}'}}\n"
         return message_history
 
+    def get_latest_messages_by_chat_id(self, chat_id: str, amount: int = 100):
+        chat = self.chat_repository.get_chat_by_id(chat_id)
+        if not chat:
+            raise NotFoundException('Chat no encontrado')
+        messages = reversed(self.message_repository.get_latest_message_by_chat_id(chat_id, amount))
+        return [MessageDTO(m.id, m.sender_id, m.chat_id, m.text).to_dict() for m in messages]
 
 
-def get_message_service(repo=Depends(get_message_repository), user_service=Depends(get_user_service), chat_repo=Depends(get_chat_repository), chat_service=Depends(get_chat_service)):
-    return MessageService(repo, user_service, chat_repo, chat_service)
+
+def get_message_service(repo=Depends(get_message_repository),user_service=Depends(get_user_service), chat_repo=Depends(get_chat_repository), file_service=Depends(get_file_service)):
+    return MessageService(repo, user_service, chat_repo, file_service)
