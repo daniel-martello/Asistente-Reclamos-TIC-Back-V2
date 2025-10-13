@@ -7,7 +7,7 @@ from app.utils.token_validation import token_required
 
 message_router = APIRouter(prefix="/message")
 
-@message_router.post('/')
+@message_router.post('')
 async def create_message(message: MessageInputDto, message_service = Depends(get_message_service), token = Depends(token_required)):
     try:
         user_auth0_id = token.get('sub')
