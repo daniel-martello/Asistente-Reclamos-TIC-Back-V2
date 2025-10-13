@@ -1,7 +1,7 @@
 from agents import Agent, InputGuardrail, GuardrailFunctionOutput, Runner, handoff
-from ai.agents.keep_conversation import keep_conversation
-from ai.agents.normatives_agent import normative_agent
-from ai.agents.summary_agent import summary_agent
+from app.ai.agents.keep_conversation import keep_conversation
+from app.ai.agents.normatives_agent import normative_agent
+from app.ai.agents.summary_agent import summary_agent
 
 agent_mapper = {
     "summary": summary_agent,

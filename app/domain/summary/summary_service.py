@@ -1,6 +1,6 @@
 from fastapi import Depends
 
-from ai.runner import agent_run
+from app.ai.runner import agent_run
 from app.domain.files.files_service import get_file_service
 from app.domain.summary.summary_repository import get_summary_repository
 

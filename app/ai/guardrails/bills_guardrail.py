@@ -1,5 +1,5 @@
 from agents import Agent
-from ai.outputs.file_contains_images import FileContainsImages
+from app.ai.outputs.file_contains_images import FileContainsImages
 
 file_contains_images = Agent(
     name="Check if the pdf contains any bills images",
