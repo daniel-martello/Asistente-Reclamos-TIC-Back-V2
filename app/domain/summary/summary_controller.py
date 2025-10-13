@@ -16,3 +16,11 @@ async def update_summary(chat_id, summary_service = Depends(get_summary_service)
         return JSONResponse(content=result, status_code=status.HTTP_200_OK)
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
+
+@summary_router.get('/{chat_id}')
+async def get_summary(chat_id, summary_service = Depends(get_summary_service), _ = Depends(token_required)):
+    try:
+        result =  summary_service.get_summary_by_chat_id(chat_id)
+        return JSONResponse(content=result, status_code=status.HTTP_200_OK)
+    except Exception as e:
+        raise HTTPException(status_code=e.args[1], detail=e.args[0])

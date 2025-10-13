@@ -11,7 +11,11 @@ class SummaryService:
         self.file_service = file_service
 
     def get_summary_by_chat_id(self, chat_id):
-        return self.summary_repository.get_summary(chat_id)
+        summary_object =  self.summary_repository.get_summary(chat_id)
+        if not summary_object:
+            return {'summary': ''}, 200
+        return {'summary': summary_object.text}, 200
+
 
     async def update_summary(self, chat_id):
         files = self.file_service.get_files_storage_ids_by_chat_id(chat_id)
