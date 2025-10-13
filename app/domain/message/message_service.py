@@ -1,4 +1,4 @@
-from ai.runner import agent_run
+from app.ai.runner import agent_run
 from app.domain.chat.chat_repository import get_chat_repository
 from app.domain.files.files_service import get_file_service
 from app.domain.message.message_dtos import MessageInputDto, MessageDTO

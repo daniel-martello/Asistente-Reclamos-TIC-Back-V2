@@ -1,10 +1,4 @@
-from agents import Agent, InputGuardrail, GuardrailFunctionOutput, Runner, handoff
-from agents.exceptions import InputGuardrailTripwireTriggered
-
 # from ai.agents.analize_bills import analize_bills_agent
-from ai.guardrails.bills_guardrail import file_contains_images
-from ai.outputs.file_contains_images import FileContainsImages
-import asyncio
 from openai import OpenAI
 client = OpenAI()
 
