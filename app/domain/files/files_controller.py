@@ -8,7 +8,7 @@ from app.utils.token_validation import token_required
 file_router = APIRouter(prefix="/file")
 
 
-@file_router.post('/')
+@file_router.post('')
 async def upload_files(files: FilesInputDto, file_service = Depends(get_file_service), _ = Depends(token_required)):
     try:
         result = file_service.save_files(files)
@@ -17,7 +17,7 @@ async def upload_files(files: FilesInputDto, file_service = Depends(get_file_ser
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
 
 
-@file_router.delete('/')
+@file_router.delete('')
 async def upload_files(files: FilesDeleteInputDto, file_service=Depends(get_file_service), _ = Depends(token_required)):
     try:
         result = file_service.delete_files(files)

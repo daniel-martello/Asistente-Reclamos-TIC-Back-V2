@@ -12,7 +12,7 @@ from ...utils.token_validation import token_required
 user_router = APIRouter(prefix="/user")
 
 
-@user_router.put('/')
+@user_router.put('')
 #Making the user:UserInputDto already validates the input data
 async def create_user(user: UserInputDto, user_service = Depends(get_user_service), token = Depends(token_required)):
     try:

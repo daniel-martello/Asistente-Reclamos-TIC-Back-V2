@@ -7,7 +7,7 @@ from app.utils.token_validation import token_required
 
 chat_router = APIRouter(prefix="/chat")
 
-@chat_router.post('/')
+@chat_router.post('')
 async def create_chat(chat: ChatInputDto, chat_service = Depends(get_chat_service), token = Depends(token_required)):
     try:
         user_auth0_id = token.get('sub')
