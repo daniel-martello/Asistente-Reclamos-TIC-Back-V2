@@ -7,6 +7,17 @@ from app.domain.user.user_service import get_user_service
 from app.exceptions import NotFoundException
 
 
+def return_chats(chats):
+    if not chats:
+        return []
+    return [{
+        "id": chat.id,
+        "user_id": chat.user_id,
+        "name": chat.name,
+        'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
+    } for chat in chats]
+
+
 class ChatService:
 
 
@@ -39,14 +50,7 @@ class ChatService:
 
     def get_chats_by_user_id(self, user_id: int):
         chats = self.chat_repository.get_chats_by_user_id(user_id)
-        if chats == []:
-            return []
-        return [{
-            "id": chat.id,
-            "user_id": chat.user_id,
-            "name": chat.name,
-            'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
-        } for chat in chats]
+        return return_chats(chats)
 
 
     def get_files_storage_ids_by_chat_id(self, chat_id: str):
@@ -56,6 +60,9 @@ class ChatService:
         files = self.chat_repository.get_files_by_chat_id(chat_id)
         return [f.gpt_storage_file_id for f in files]
 
+    def get_chats_by_chat_id_exclude_user_id(self, chat_id, user_id):
+        chats = self.chat_repository.get_chats_by_id_exclude_user_id(chat_id, user_id)
+        return return_chats(chats)
 
 
 def get_chat_service(chat_repo=Depends(get_chat_repository), user_service=Depends(get_user_service), message_service=Depends(get_message_service)):

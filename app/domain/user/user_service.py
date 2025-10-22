@@ -32,6 +32,7 @@ class UserService:
 
     def get_user_by_id(self, user_id):
         user = self.user_repository.get_user_by_id(user_id)
+        print(user)
         if not user:
             raise NotFoundException('Usuario no encontrado')
 
@@ -39,11 +40,15 @@ class UserService:
 
 
     def get_user_id_by_auth0_id(self, auth0_id):
+        user = self.get_user_by_auth0_id(auth0_id)
+        return user.id
+
+    def get_user_by_auth0_id(self, auth0_id):
         user = self.user_repository.get_user_by_auth0_id(auth0_id)
         if not user:
             raise NotFoundException('Usuario no encontrado')
 
-        return user.id
+        return UserDto(user)
 
 def get_user_service(repo=Depends(get_user_repository)):
     return UserService(repo)

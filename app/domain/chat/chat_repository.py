@@ -38,5 +38,15 @@ class ChatRepository:
             return None
         return chat.files
 
+    def get_chats_by_id_exclude_user_id(self, chat_id, user_id):
+        chats = self.db.query(Chat)\
+        .options(joinedload(Chat.messages))\
+        .filter(Chat.id==chat_id)\
+        .filter(Chat.user_id!=user_id)\
+        .all()
+        if not chats:
+            return  []
+        return chats
+
 def get_chat_repository(db=Depends(get_db)):
     return ChatRepository(db)
