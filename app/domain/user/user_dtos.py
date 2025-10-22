@@ -7,6 +7,7 @@ class UserDto:
         self.name = user.name
         self.email = user.email
         self.preferences = user.preferences
+        self.role = user.role
 
     def to_dict(self):
         return {
@@ -14,7 +15,8 @@ class UserDto:
             'auth0_id': self.auth0_id,
             'name': self.name,
             'email': self.email,
-            'preferences': self.preferences
+            'preferences': self.preferences,
+            'role': self.role,
         }
 
 
