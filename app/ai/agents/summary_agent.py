@@ -9,6 +9,11 @@ summary_agent = Agent(
         "highlighting relevant links or relationships between them when possible. "
         "If some details are unclear or missing, mention this briefly and ask the user for clarification. "
         "Do not include greetings, polite closings, or any text outside the summary itself."
+        ""
+        ""
+        ""
+        ""
+        "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules."
     ),
     model="gpt-5-mini"
 )
