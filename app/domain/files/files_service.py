@@ -2,27 +2,35 @@ from fastapi import Depends
 
 from app.domain.chat.chat_repository import get_chat_repository
 from app.domain.files.files_repository import get_file_repository
+from app.domain.log.log_model import Log, Event_type
+from app.domain.log.log_service import get_log_service
+from app.domain.user.user_service import get_user_service
 from app.exceptions import NotFoundException
 from app.domain.files.files_dtos import FilesInputDto, FileDTO, FilesDeleteInputDto
 
 
 class FilesService:
 
-    def __init__(self, file_repository, chat_repository):
+    def __init__(self, file_repository, chat_repository, user_service, log_service):
         self.file_repository = file_repository
         self.chat_repository = chat_repository
+        self.user_service = user_service
+        self.log_service = log_service
 
-    def save_files(self, files:FilesInputDto):
+    def save_files(self, files:FilesInputDto, user_auth0_id):
         uploaded_files = []
         if not self.chat_repository.get_chat_by_id(files.chat_id):
             raise NotFoundException('Chat con id {} no encontrado'.format(files.chat_id))
         for file in files.file_list:
             uploaded_file = self.file_repository.save_file(file, files.chat_id)
             uploaded_files.append({'name': uploaded_file.name, 'id': uploaded_file.id, 'gpt_storage_file_id': uploaded_file.gpt_storage_file_id})
+        user_id = self.user_service.get_user_id_by_auth0_id(user_auth0_id)
+        log = Log('subió {} archivo(s)'.format(len(files.file_list)), user_id, files.chat_id, Event_type.FILE_UPLOAD)
+        self.log_service.create_log(log)
         return uploaded_files
 
 
-    def delete_files(self, files:FilesDeleteInputDto):
+    def delete_files(self, files:FilesDeleteInputDto, user_auth0_id):
         if not self.chat_repository.get_chat_by_id(files.chat_id):
             raise NotFoundException('Chat con id {} no encontrado'.format(files.chat_id))
         for file in files.file_list:
@@ -31,6 +39,9 @@ class FilesService:
                 self.file_repository.delete_file(file.id)
             else:
                 raise NotFoundException('Archivo con nombre {} no encontrado'.format(file.name))
+        user_id = self.user_service.get_user_id_by_auth0_id(user_auth0_id)
+        log = Log('eliminó {} archivo(s)'.format(len(files.file_list)), user_id, files.chat_id, Event_type.FILE_DELETE)
+        self.log_service.create_log(log)
         return {'message': 'Archivo(s) eliminado(s) exitosamente'}
 
     def get_files_by_chat_id(self, chat_id):
@@ -46,5 +57,5 @@ class FilesService:
         return [f.gpt_storage_file_id for f in files]
 
 
-def get_file_service(file_repo=Depends(get_file_repository), chat_repo=Depends(get_chat_repository)):
-    return FilesService(file_repo, chat_repo)
+def get_file_service(file_repo=Depends(get_file_repository), chat_repo=Depends(get_chat_repository), user_service = Depends(get_user_service),log_service = Depends(get_log_service)):
+    return FilesService(file_repo, chat_repo, user_service, log_service)

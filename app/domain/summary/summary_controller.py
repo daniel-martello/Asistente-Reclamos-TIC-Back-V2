@@ -10,9 +10,10 @@ summary_router = APIRouter(prefix="/summary")
 
 
 @summary_router.put('/{chat_id}')
-async def update_summary(chat_id, summary_service = Depends(get_summary_service), _ = Depends(token_required)):
+async def update_summary(chat_id, summary_service = Depends(get_summary_service), token = Depends(token_required)):
     try:
-        result = await summary_service.update_summary(chat_id)
+        user_auth0_id = token.get('sub')
+        result = await summary_service.update_summary(chat_id, user_auth0_id)
         return JSONResponse(content=result, status_code=status.HTTP_200_OK)
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
