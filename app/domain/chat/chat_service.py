@@ -2,6 +2,8 @@ from fastapi import Depends
 
 from app.domain.chat.chat_dtos import ChatInputDto
 from app.domain.chat.chat_repository import get_chat_repository
+from app.domain.log.log_model import Log, Event_type
+from app.domain.log.log_service import get_log_service
 from app.domain.message.message_service import get_message_service
 from app.domain.user.user_service import get_user_service
 from app.exceptions import NotFoundException
@@ -21,10 +23,11 @@ def return_chats(chats):
 class ChatService:
 
 
-    def __init__(self, chat_repository, user_service, message_service):
+    def __init__(self, chat_repository, user_service, message_service, logging_service):
         self.chat_repository = chat_repository
         self.user_service = user_service
         self.message_service = message_service
+        self.logging_service = logging_service
 
 
     def create_chat(self, chat: ChatInputDto, user_auth0_id: str):
@@ -33,6 +36,8 @@ class ChatService:
             raise NotFoundException('Usuario no encontrado')
 
         new_chat = self.chat_repository.create_chat(chat, id)
+        log = Log('creó un chat', id, new_chat.id, Event_type.CHAT_CREATION)
+        self.logging_service.create_log(log)
         return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id}, 201
 
 
@@ -65,5 +70,5 @@ class ChatService:
         return return_chats(chats)
 
 
-def get_chat_service(chat_repo=Depends(get_chat_repository), user_service=Depends(get_user_service), message_service=Depends(get_message_service)):
-    return ChatService(chat_repo, user_service, message_service)
+def get_chat_service(chat_repo=Depends(get_chat_repository), user_service=Depends(get_user_service), message_service=Depends(get_message_service), logging_service = Depends(get_log_service)):
+    return ChatService(chat_repo, user_service, message_service, logging_service)

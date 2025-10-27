@@ -17,7 +17,7 @@ async def update_summary(chat_id, summary_service = Depends(get_summary_service)
 
         await refresh_lock(chat_id, user_auth0_id)
 
-        result = await summary_service.update_summary(chat_id)
+        result = await summary_service.update_summary(chat_id, user_auth0_id)
         return JSONResponse(content=result, status_code=status.HTTP_200_OK)
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
