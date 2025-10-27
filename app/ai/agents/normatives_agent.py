@@ -9,7 +9,11 @@ normative_agent = Agent(
                  "All the norms are in spanish and your answer should be in spanish too. You are going to use the previous messages "
                  "from the conversations and all the files (all of them are included in the prompt) and you are going "
                  "to answer the user the question that he has. If you don't find the information in the documents, "
-                 "you should say that you don't know.",
+                 "you should say that you don't know."
+                 ""
+                 "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules."
+                 ""
+                 "",
     tools=[
         FileSearchTool(
             vector_store_ids=[os.getenv("VECTOR_STORE_ID")],
