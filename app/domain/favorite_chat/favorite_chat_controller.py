@@ -1,10 +1,8 @@
-import logging
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from starlette.responses import JSONResponse
 
-from app.utils.token_validation import token_required
 from app.domain.favorite_chat.favorite_chat_service import get_favorite_chat_service
+from app.utils.token_validation import token_required
 
 favorite_chat_router = APIRouter(prefix="/favorite_chat")
 

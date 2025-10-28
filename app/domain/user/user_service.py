@@ -1,5 +1,3 @@
-import logging
-
 from fastapi import Depends
 
 from .user_dtos import UserDto
@@ -32,7 +30,6 @@ class UserService:
 
     def get_user_by_id(self, user_id):
         user = self.user_repository.get_user_by_id(user_id)
-        print(user)
         if not user:
             raise NotFoundException('Usuario no encontrado')
 
