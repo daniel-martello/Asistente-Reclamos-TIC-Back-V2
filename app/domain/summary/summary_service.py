@@ -27,7 +27,7 @@ class SummaryService:
         ai_response = await agent_run('', files, 'summary')
         self.summary_repository.save_or_update_summary(ai_response, chat_id)
         user_id = self.user_service.get_user_id_by_auth0_id(user_auth0_id)
-        log = Log('actualizó el resumen del chat', user_id, chat_id, Event_type.MADE_SUMMARY)
+        log = Log('generó un resumen del chat', user_id, chat_id, Event_type.MADE_SUMMARY)
         self.log_service.create_log(log)
         return {'message': 'Resumen actualizado exitosamente', 'summary': ai_response}, 200
 

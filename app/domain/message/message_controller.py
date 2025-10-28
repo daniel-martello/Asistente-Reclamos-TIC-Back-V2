@@ -22,3 +22,16 @@ async def create_message(message: MessageInputDto, message_service = Depends(get
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
 
 
+@message_router.get('/{chat_id}')
+async def get_messages_by_chat_id(
+    chat_id,
+    page: int = 1,
+    size: int = 20,
+    message_service=Depends(get_message_service),
+    _=Depends(token_required)
+):
+    try:
+        result = message_service.get_paginated_messages_by_chat_id(chat_id, page, size)
+        return JSONResponse(content=result, status_code=status.HTTP_200_OK)
+    except Exception as e:
+        raise HTTPException(status_code=e.args[1], detail=e.args[0])

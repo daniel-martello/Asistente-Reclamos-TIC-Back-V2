@@ -36,7 +36,7 @@ class ChatService:
             raise NotFoundException('Usuario no encontrado')
 
         new_chat = self.chat_repository.create_chat(chat, id)
-        log = Log('creó un chat', id, new_chat.id, Event_type.CHAT_CREATION)
+        log = Log('creó el chat', id, new_chat.id, Event_type.CHAT_CREATION)
         self.logging_service.create_log(log)
         return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id}, 201
 
@@ -45,7 +45,7 @@ class ChatService:
         chat = self.chat_repository.get_chat_by_id(chat_id)
         if not chat:
             raise NotFoundException('Chat no encontrado')
-        messages = self.message_service.get_latest_messages_by_chat_id(chat_id)
+        messages = self.message_service.get_latest_messages_by_chat_id(chat_id, None)
         return {
             "id": chat.id,
             "user_id": chat.user_id,
