@@ -1,4 +1,7 @@
 from datetime import datetime
+
+from sqlalchemy.orm import relationship
+
 from app.utils.db import Base
 from sqlalchemy import Column, Integer, DateTime, ForeignKey, Text, String
 
@@ -13,6 +16,7 @@ class Message(Base):
     created = Column(DateTime(timezone=True), default=datetime.now)
     updated = Column(DateTime(timezone=True), default=datetime.now, onupdate=datetime.now)
 
+    user = relationship('User', backref='message', lazy=True)
 
 
     def __init__(self, text, sender_id, chat_id):

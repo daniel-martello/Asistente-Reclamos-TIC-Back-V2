@@ -35,13 +35,15 @@ class MessageService:
         user_message = self.message_repository.create_message(message, user_id)
         user_message_dto = MessageDTO(user_message.id, user_id, message.chat_id, message.text)
         # Make AI call
-        ai_response = await agent_run(message_history + "\nThis is the new prompt made by the user:\n " + message.text, files, message.agent_type)
+        ai_response = await agent_run(message_history + "\nThis is the new prompt made by the user:\n " + message.text,
+                                      files, message.agent_type)
         # Create AI message
-        ai_message = self.message_repository.create_message(MessageInputDto(text=ai_response, chat_id=message.chat_id, agent_type='summary'), None)
-        ai_message_dto = MessageDTO(ai_message.id, None, ai_message.chat_id, ai_message.text  )
+        ai_message = self.message_repository.create_message(
+            MessageInputDto(text=ai_response, chat_id=message.chat_id, agent_type='summary'), None)
+        ai_message_dto = MessageDTO(ai_message.id, None, ai_message.chat_id, ai_message.text)
         # Return both messages
-        return {'message': 'Mensajes creados exitosamente', "ai_message": ai_message_dto.to_dict(), "user_message": user_message_dto.to_dict()}, 201
-
+        return {'message': 'Mensajes creados exitosamente', "ai_message": ai_message_dto.to_dict(),
+                "user_message": user_message_dto.to_dict()}, 201
 
     def organize_messages(self, previous_messages):
         # Organize messages by user and ai
@@ -53,14 +55,34 @@ class MessageService:
                 message_history += f"{{'role': 'assistant', 'content': '{msg.text}'}}\n"
         return message_history
 
-    def get_latest_messages_by_chat_id(self, chat_id: str, amount: int = 100):
+    def get_latest_messages_by_chat_id(self, chat_id: str, amount):
         chat = self.chat_repository.get_chat_by_id(chat_id)
         if not chat:
             raise NotFoundException('Chat no encontrado')
         messages = reversed(self.message_repository.get_latest_message_by_chat_id(chat_id, amount))
-        return [MessageDTO(m.id, m.sender_id, m.chat_id, m.text).to_dict() for m in messages]
+        return [MessageDTO(m.id, m.sender_id, m.chat_id, m.text, (m.user and m.user.name) or None,
+                           (m.user and m.user.last_name) or None).to_dict() for m in messages]
+
+    def get_paginated_messages_by_chat_id(self, chat_id, page=1, page_size=20):
+        chat = self.chat_repository.get_chat_by_id(chat_id)
+        if not chat:
+            raise NotFoundException('Chat no encontrado')
+        messages = self.message_repository.get_paginated_messages_by_chat_id(chat_id, page, page_size)
+        return [
+            {
+                "id": m.id,
+                "chat_id": m.chat_id,
+                "text": m.text,
+                "user": {
+                    "id": m.user.id,
+                    "name": m.user.name,
+                    "last_name": m.user.last_name,
+                } if m.user else None,
+            }
+            for m in messages
+        ]
 
 
-
-def get_message_service(repo=Depends(get_message_repository),user_service=Depends(get_user_service), chat_repo=Depends(get_chat_repository), file_service=Depends(get_file_service)):
+def get_message_service(repo=Depends(get_message_repository), user_service=Depends(get_user_service),
+                        chat_repo=Depends(get_chat_repository), file_service=Depends(get_file_service)):
     return MessageService(repo, user_service, chat_repo, file_service)
