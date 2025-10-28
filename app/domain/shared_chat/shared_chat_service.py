@@ -1,5 +1,3 @@
-import logging
-
 from fastapi import Depends
 
 from app.domain.chat.chat_service import get_chat_service

@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 
@@ -62,7 +64,8 @@ async def unlock_chat(chat_id: int, token=Depends(token_required), redis=Depends
     if lock_owner is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Chat no está bloqueado")
 
-    if lock_owner != user_id:
+    owner = lock_owner.decode() if isinstance(lock_owner, (bytes, bytearray)) else str(lock_owner)
+    if owner != user_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No es dueño del bloqueo")
 
     await redis.delete(lock_key)
@@ -74,7 +77,8 @@ async def get_lock_status(chat_id: int, token=Depends(token_required), redis=Dep
     lock_key = f"lock:chat:{chat_id}"
 
     lock_owner = await redis.get(lock_key)
-    if lock_owner is user_id:
-        return JSONResponse(content={"locked": True}, status_code=status.HTTP_200_OK)
-    else:
+    logging.log(logging.INFO, f"{lock_owner == user_id}")
+    if not lock_owner:
         return JSONResponse(content={"locked": False}, status_code=status.HTTP_200_OK)
+    owner = lock_owner.decode() if isinstance(lock_owner, (bytes, bytearray)) else str(lock_owner)
+    return JSONResponse(content={"locked": owner == user_id}, status_code=status.HTTP_200_OK)

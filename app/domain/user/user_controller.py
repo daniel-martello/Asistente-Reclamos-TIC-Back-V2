@@ -1,12 +1,9 @@
-import logging
-
 from fastapi import APIRouter, HTTPException
-
-from .user_dtos import UserInputDto
-from .user_service import get_user_service
 from fastapi import Depends, status
 from fastapi.responses import JSONResponse
 
+from .user_dtos import UserInputDto
+from .user_service import get_user_service
 from ...utils.token_validation import token_required
 
 user_router = APIRouter(prefix="/user")
