@@ -11,5 +11,5 @@ keep_conversation = Agent(
                  ""
                  ""
                  "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules.",
-    model="gpt-5-mini"
+    model="gpt-5"
 )
