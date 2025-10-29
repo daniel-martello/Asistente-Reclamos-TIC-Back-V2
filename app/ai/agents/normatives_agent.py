@@ -14,6 +14,7 @@ normative_agent = Agent(
                  "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules."
                  ""
                  "",
+    model="gpt-5-mini",
     tools=[
         FileSearchTool(
             vector_store_ids=[os.getenv("VECTOR_STORE_ID")],
