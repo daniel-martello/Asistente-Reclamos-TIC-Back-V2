@@ -5,6 +5,7 @@ async-timeout==5.0.1
 attrs==25.4.0
 auth0-api-python==1.0.0b5
 Authlib==1.6.5
+azure-storage-blob==12.27.1
 certifi==2025.10.5
 cffi==2.0.0
 charset-normalizer==3.4.4
