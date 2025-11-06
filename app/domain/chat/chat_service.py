@@ -40,7 +40,7 @@ class ChatService:
         new_chat = self.chat_repository.create_chat(chat, id, vector_store_id)
         log = Log('creó el chat', id, new_chat.id, Event_type.CHAT_CREATION)
         self.logging_service.create_log(log)
-        return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id}, 201
+        return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id, "vector_store_id": new_chat.vector_store_id}, 201
 
 
     def get_chat_by_id(self, chat_id: str):
