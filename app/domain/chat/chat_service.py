@@ -1,5 +1,6 @@
 from fastapi import Depends
 
+from app.ai.runner import create_vector_store
 from app.domain.chat.chat_dtos import ChatInputDto
 from app.domain.chat.chat_repository import get_chat_repository
 from app.domain.log.log_model import Log, Event_type
@@ -16,6 +17,7 @@ def return_chats(chats):
         "id": chat.id,
         "user_id": chat.user_id,
         "name": chat.name,
+        "vector_store_id": chat.vector_store_id,
         'messages': [ {"id": m.id, "user_id": m.sender_id, "text": m.text} for m in chat.messages]
     } for chat in chats]
 
@@ -34,8 +36,8 @@ class ChatService:
         id = self.user_service.get_user_id_by_auth0_id(user_auth0_id)
         if not id:
             raise NotFoundException('Usuario no encontrado')
-
-        new_chat = self.chat_repository.create_chat(chat, id)
+        vector_store_id = create_vector_store(chat.name)
+        new_chat = self.chat_repository.create_chat(chat, id, vector_store_id)
         log = Log('creó el chat', id, new_chat.id, Event_type.CHAT_CREATION)
         self.logging_service.create_log(log)
         return {'message': 'Chat creado exitosamente', "chat_id": new_chat.id}, 201
@@ -50,7 +52,8 @@ class ChatService:
             "id": chat.id,
             "user_id": chat.user_id,
             "name": chat.name,
-            'messages': messages
+            'messages': messages,
+            "vector_store_id": chat.vector_store_id
         }
 
     def get_chats_by_user_id(self, user_id: int):

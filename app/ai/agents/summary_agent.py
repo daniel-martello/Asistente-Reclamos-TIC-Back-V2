@@ -1,8 +1,6 @@
-from agents import Agent
-
-summary_agent = Agent(
-    name="Summary Agent",
-    instructions=(
+summary_agent = {
+    "name":"Summary Agent",
+    "instructions":
         "You are a specialized summarization assistant. "
         "Your sole task is to read multiple user-provided files "
         "and produce a single, coherent summary in Spanish of no more than 400 words. "
@@ -12,6 +10,4 @@ summary_agent = Agent(
         "without directly addressing the user or asking questions. "
         "Do not include greetings, polite closings, requests for confirmation, or any text outside the summary itself. "
         "Do not use markdown formatting, decorative separators, or horizontal rules."
-    ),
-    model="gpt-5-mini"
-)
+}

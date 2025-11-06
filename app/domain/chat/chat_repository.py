@@ -9,10 +9,11 @@ class ChatRepository:
     def __init__(self, db):
         self.db = db
 
-    def create_chat(self, chat, user_id):
+    def create_chat(self, chat, user_id, vector_store_id):
         new_chat = Chat(
             user_id=user_id,
-            name=chat.name
+            name=chat.name,
+            vector_store_id=vector_store_id
         )
         self.db.add(new_chat)
         self.db.commit()
