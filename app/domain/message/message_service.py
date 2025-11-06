@@ -36,7 +36,7 @@ class MessageService:
         user_message_dto = MessageDTO(user_message.id, user_id, message.chat_id, message.text)
         # Make AI call
         ai_response = await agent_run(message_history + "\nThis is the new prompt made by the user:\n " + message.text,
-                                      files, message.agent_type)
+                                      files, message.agent_type, chat.id, chat.vector_store_id)
         # Create AI message
         ai_message = self.message_repository.create_message(
             MessageInputDto(text=ai_response, chat_id=message.chat_id, agent_type='summary'), None)

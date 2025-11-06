@@ -1,15 +1,13 @@
-from agents import Agent, handoff
 
-keep_conversation = Agent(
-    name="Keep conversation agent",
-    instructions="You are a helpful assistant that it's going to understand what the user is requesting. You are "
-                 "going to use the previous messages from the conversations and all the files "
-                 "(all of them are included in the prompt) "
-                 "and you are going to answer the user the question that he has. If the user asks you a question that is not related to the files"
-                 "you can answer him as a helpful assitant. You shouldn't always talk about the files unless the question is related to them."
-                 ""
-                 ""
-                 ""
-                 "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules.",
-    model="gpt-5"
-)
+keep_conversation_agent = {
+    "name":"Keep conversation agent",
+    "instructions":"You are a helpful assistant that interprets what the user is asking. "
+        "Use the following rules to decide what to do:\n\n"
+        "- If the user’s question only asks for *direct facts or data from the files* (e.g., 'What does file X say about Y?'), "
+        "handoff to the File Lookup Agent.\n"
+        "- If the question involves *relationships, reasoning, analysis, or summarization* (e.g., 'Compare', 'Explain', 'Why', 'How', "
+        "'What are the implications'), handoff to the Reasoning Agent.\n"
+        "- If the question is *not related to the files*, answer directly as a friendly assistant.\n\n"
+        "Do not decorate responses or use markdown separators."
+
+}
