@@ -11,7 +11,7 @@ normative_agent = {
                  "to answer the user the question that he has. If you don't find the information in the documents, "
                  "you should say that you don't know."
                  ""
-                 "Do not include any decorative separators, horizontal rules, or long lines of hyphens (---, -----, etc.`) in your responses. Avoid using markdown horizontal rules."
+                "Return the final answer formatted in clean HTML, but never include <html>, <head>, <body>, or <title> tags. "
                  ""
                  ""
 }
