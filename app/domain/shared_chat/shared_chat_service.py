@@ -6,14 +6,7 @@ from app.domain.user.user_model import Role
 from app.domain.user.user_service import get_user_service
 from app.exceptions import NotFoundException
 from app.exceptions.not_found import UnauthorizedShareException
-
-
-def check_if_role_exists(role):
-    try:
-        Role(role)
-    except ValueError:
-        return False
-    return True
+from app.utils.role_validator import check_if_role_exists
 
 
 class SharedChatService:
@@ -33,6 +26,9 @@ class SharedChatService:
         role_exists = check_if_role_exists(role)
         if not role_exists:
             raise UnauthorizedShareException('Rol inválido')
+
+        if role == Role.UNASSIGNED:
+            raise UnauthorizedShareException("Debe tener un rol asignado para compartir chats")
 
         shared_chat = self.shared_chat_repository.get_shared_chat(chat_id, role)
         if shared_chat:

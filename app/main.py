@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from .domain.admin.admin_controller import admin_router
 from .domain.chat.chat_controller import chat_router
 from .domain.favorite_chat.favorite_chat_controller import favorite_chat_router
 from .domain.files.files_controller import file_router
@@ -56,7 +57,7 @@ app.include_router(shared_chat_router, prefix="/api")
 
 app.include_router(favorite_chat_router, prefix="/api")
 
-
+app.include_router(admin_router, prefix="/api")
 @app.get("/")
 def hello_world():
     return "<p>Hello, World!</p>"

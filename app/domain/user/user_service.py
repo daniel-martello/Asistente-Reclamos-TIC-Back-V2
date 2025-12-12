@@ -47,5 +47,15 @@ class UserService:
 
         return UserDto(user)
 
+    def get_users(self):
+        users = self.user_repository.get_users()
+        if not users:
+            return []
+        else:
+            return [UserDto(user) for user in users]
+
+    def change_user_role(self, user_id, role):
+        return self.user_repository.update_user_role(user_id, role)
+
 def get_user_service(repo=Depends(get_user_repository)):
     return UserService(repo)
