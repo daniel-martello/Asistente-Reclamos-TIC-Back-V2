@@ -3,6 +3,7 @@ from fastapi import Depends, status
 from fastapi.responses import JSONResponse
 
 from .user_dtos import UserInputDto
+from .user_model import Role
 from .user_service import get_user_service
 from ...utils.token_validation import token_required
 
@@ -27,4 +28,14 @@ def get_user(id, user_service = Depends(get_user_service)):
         return result
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
+
+
+@user_router.put('/admin/{id}')
+def make_admin(id, user_service = Depends(get_user_service)):
+    try:
+        role = Role.ADMIN
+        return user_service.change_user_role(id, role)
+    except Exception as e:
+        raise HTTPException(status_code=e.args[1], detail=e.args[0])
+
 

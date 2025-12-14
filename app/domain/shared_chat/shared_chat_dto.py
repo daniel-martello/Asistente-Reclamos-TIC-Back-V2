@@ -1,5 +1,5 @@
 from pydantic import BaseModel
 
 from app.domain.user.user_model import Role
-class ShareChatDTO(BaseModel):
+class RoleInput(BaseModel):
     role: Role
