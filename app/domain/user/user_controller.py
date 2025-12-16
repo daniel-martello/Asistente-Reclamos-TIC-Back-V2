@@ -20,6 +20,15 @@ async def create_user(user: UserInputDto, user_service = Depends(get_user_servic
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
 
+@user_router.get('/me')
+def get_me(user_service = Depends(get_user_service), token = Depends(token_required)):
+    try:
+        auth0_id = token.get('sub')
+        result, status_code = user_service.get_me(auth0_id)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=e.args[1], detail=e.args[0])
+
 
 @user_router.get('/{id}')
 def get_user(id, user_service = Depends(get_user_service)):
@@ -28,6 +37,8 @@ def get_user(id, user_service = Depends(get_user_service)):
         return result
     except Exception as e:
         raise HTTPException(status_code=e.args[1], detail=e.args[0])
+
+
 
 
 @user_router.put('/admin/{id}')

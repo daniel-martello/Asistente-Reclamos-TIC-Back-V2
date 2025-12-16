@@ -57,5 +57,13 @@ class UserService:
     def change_user_role(self, user_id, role):
         return self.user_repository.update_user_role(user_id, role)
 
+
+    def get_me(self, auth0_id):
+        print("Getting user with auth0_id:", auth0_id)
+        user = self.user_repository.get_user_by_auth0_id(auth0_id)
+        if not user:
+            raise NotFoundException('Usuario no encontrado')
+        return UserDto(user), 200
+
 def get_user_service(repo=Depends(get_user_repository)):
     return UserService(repo)
